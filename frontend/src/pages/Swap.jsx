@@ -1,16 +1,21 @@
 import React, { useState } from 'react';
 import { Grid, Column, Tile, TextInput, Button, InlineNotification } from '@carbon/react';
-import { ArrowsVertical } from '@carbon/icons-react';
 import { ethers } from 'ethers';
 import axios from 'axios';
 import contractConfig from '../contractConfig.json';
 import MockTokenABI from '../MockToken.json';
 
-const Swap = () => {
+const Swap = ({ theme }) => {
   const [ethAmount, setEthAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  const isDark = theme === 'g100' || !theme;
+  const bgColor = isDark ? '#262626' : '#ffffff';
+  const inputBg = isDark ? '#393939' : '#f4f4f4';
+  const textColor = isDark ? '#ffffff' : '#161616';
+  const subTextColor = isDark ? '#c6c6c6' : '#525252';
 
   const handleSwap = async () => {
     if (!ethAmount || isNaN(ethAmount) || ethAmount <= 0) {
@@ -25,14 +30,10 @@ const Swap = () => {
 
       const provider = new ethers.BrowserProvider(window.ethereum);
       const signer = await provider.getSigner();
-      
-      // Simulate sending ETH to a "Liquidity Pool" by just wrapping it into a mint
-      // In a real DEX, this would call a router contract.
       const tokenContract = new ethers.Contract(contractConfig.tokenAddress, MockTokenABI, signer);
       
-      const receiveAmount = (parseFloat(ethAmount) * 3000).toString();
+      const receiveAmount = (parseFloat(ethAmount) * 1000).toString();
       
-      // Mint the "swapped" EGSCOIN to the user
       const mintTx = await tokenContract.mint(signer.address, ethers.parseEther(receiveAmount));
       const receipt = await mintTx.wait();
 
@@ -52,7 +53,6 @@ const Swap = () => {
       setSuccessMsg(`Successfully swapped ${ethAmount} ETH for ${receiveAmount} EGS!`);
       setEthAmount('');
     } catch (error) {
-      console.error(error);
       setErrorMsg("Swap failed. Check MetaMask.");
     } finally {
       setLoading(false);
@@ -62,15 +62,22 @@ const Swap = () => {
   return (
     <Grid style={{ marginTop: '5rem', justifyContent: 'center' }}>
       <Column lg={6} md={8} sm={4}>
-        <Tile style={{ backgroundColor: '#262626', borderTop: '4px solid #8a3ffc', padding: '2.5rem', borderRadius: '8px' }}>
-          <h2 style={{ marginBottom: '0.5rem', color: '#ffffff' }}>Swap Assets</h2>
-          <p style={{ color: '#c6c6c6', marginBottom: '2rem' }}>Exchange ETH for EGSCOIN instantly.</p>
+        <Tile style={{ 
+          backgroundColor: bgColor, 
+          borderTop: '4px solid #8a3ffc', 
+          padding: '2.5rem', 
+          borderRadius: '8px',
+          boxShadow: isDark ? 'none' : '0 4px 12px rgba(0,0,0,0.1)',
+          border: isDark ? 'none' : '1px solid #e0e0e0'
+        }}>
+          <h2 style={{ marginBottom: '0.5rem', color: textColor }}>Swap Assets</h2>
+          <p style={{ color: subTextColor, marginBottom: '2rem' }}>Exchange ETH for EGSCOIN instantly.</p>
 
           {errorMsg && <InlineNotification kind="error" title="Error" subtitle={errorMsg} style={{ marginBottom: '1rem' }} />}
           {successMsg && <InlineNotification kind="success" title="Success" subtitle={successMsg} style={{ marginBottom: '1rem' }} />}
 
-          <div style={{ backgroundColor: '#393939', padding: '1.5rem', borderRadius: '8px', marginBottom: '1rem' }}>
-            <p style={{ color: '#c6c6c6', fontSize: '12px' }}>You Pay</p>
+          <div style={{ backgroundColor: inputBg, padding: '1.5rem', borderRadius: '8px', marginBottom: '1rem' }}>
+            <p style={{ color: subTextColor, fontSize: '12px' }}>You Pay</p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
               <input 
                 type="number" 
@@ -80,20 +87,20 @@ const Swap = () => {
                 style={{ 
                   backgroundColor: 'transparent', 
                   border: 'none', 
-                  color: '#ffffff', 
+                  color: textColor, 
                   fontSize: '2rem', 
                   outline: 'none', 
                   width: '70%',
                   fontWeight: 'bold'
                 }}
               />
-              <span style={{ color: '#ffffff', fontWeight: 600, fontSize: '1.2rem' }}>ETH</span>
+              <span style={{ color: textColor, fontWeight: 600, fontSize: '1.2rem' }}>ETH</span>
             </div>
           </div>
 
           <div style={{ textAlign: 'center', margin: '-0.5rem 0 0.5rem 0', position: 'relative', zIndex: 10 }}>
             <div style={{ 
-              backgroundColor: '#393939', 
+              backgroundColor: inputBg, 
               width: '40px', 
               height: '40px', 
               borderRadius: '50%', 
@@ -101,20 +108,20 @@ const Swap = () => {
               display: 'flex', 
               alignItems: 'center', 
               justifyContent: 'center',
-              border: '4px solid #262626',
-              color: '#8d8d8d'
+              border: `4px solid ${bgColor}`,
+              color: subTextColor
             }}>
               ↓
             </div>
           </div>
 
-          <div style={{ backgroundColor: '#393939', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
-            <p style={{ color: '#c6c6c6', fontSize: '12px' }}>You Receive (Est.)</p>
+          <div style={{ backgroundColor: inputBg, padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
+            <p style={{ color: subTextColor, fontSize: '12px' }}>You Receive (Est.)</p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
-              <h2 style={{ color: '#ffffff', fontWeight: 'bold' }}>
+              <h2 style={{ color: textColor, fontWeight: 'bold' }}>
                 {ethAmount ? (parseFloat(ethAmount) * 1000).toFixed(2) : '0.00'}
               </h2>
-              <span style={{ color: '#ffffff', fontWeight: 600, fontSize: '1.2rem' }}>EGS</span>
+              <span style={{ color: textColor, fontWeight: 600, fontSize: '1.2rem' }}>EGS</span>
             </div>
           </div>
 
@@ -126,14 +133,14 @@ const Swap = () => {
             {loading ? 'Executing Swap...' : 'Swap Tokens Now'}
           </Button>
 
-          <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#333333', borderRadius: '4px' }}>
-            <p style={{ fontSize: '12px', color: '#8d8d8d', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: isDark ? '#333333' : '#f4f4f4', borderRadius: '4px' }}>
+            <p style={{ fontSize: '12px', color: subTextColor, display: 'flex', justifyContent: 'space-between' }}>
               <span>Exchange Rate</span>
-              <span>1 ETH = 1,000 EGS</span>
+              <span style={{ color: textColor }}>1 ETH = 1,000 EGS</span>
             </p>
-            <p style={{ fontSize: '12px', color: '#8d8d8d', display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+            <p style={{ fontSize: '12px', color: subTextColor, display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
               <span>Slippage Tolerance</span>
-              <span>0.5%</span>
+              <span style={{ color: textColor }}>0.5%</span>
             </p>
           </div>
         </Tile>
